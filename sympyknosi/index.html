@@ -522,6 +522,7 @@ function parseSheet(ws) {
   for (let r = perRow + 1; r <= ws.rowCount; r++) {
     const name = norm(txt(ws.getCell(r, 1).value));
     if (!name) break;
+    if (/^ΥΠΟΜΝΗΜΑ/.test(name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase())) break; // το «Υπόμνημα» δεν είναι εκπαιδευτικός
     const spec = norm(txt(ws.getCell(r, 2).value));
     const cells = slots.map(s => {
       const m = mergeAt(r, s.col);
