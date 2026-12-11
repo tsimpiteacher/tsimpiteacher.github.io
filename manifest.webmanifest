@@ -65,6 +65,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Νομοθεσία Γυμνασίου",
+      "short_name": "Νομοθεσία",
+      "url": "./nomothesia/",
+      "icons": [
+        {
+          "src": "nomothesia/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

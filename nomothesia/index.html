@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Νομοθεσία Γυμνασίου</title>
+<meta name="theme-color" content="#0b3d91">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ήρεμο, θεσμικό, εργαλείο δουλειάς για εκπαιδευτικό
+   IDEA: το ευρετήριο ενός ΦΕΚ – αριθμός φύλλου, τεύχος, ημερομηνία στο περιθώριο
+   PICTURE: το ίδιο το εργαλείο: μεγάλη αναζήτηση και καρτέλες θεμάτων στην κορυφή
+   COLOUR+TYPE: βαθύ ελληνικό μπλε, λευκό, κόκκινο σφραγίδας για «νέο/τροποποιήθηκε»· Literata + Inter
+   LAYOUT: μπάντα αναζήτησης, κάτω λίστα αποτελεσμάτων και στήλη «Τι άλλαξε» */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1424);--ink:light-dark(#141a24,#e8edf5);--mut:light-dark(#5b6575,#9aa6b8);--blue:light-dark(#0b3d91,#0a2a63);--blue2:light-dark(#0d5eaf,#6ea8ff);--line:light-dark(#dfe4ec,#243049);--card:light-dark(#f6f8fb,#121c30);--red:light-dark(#c8102e,#ff6b7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:var(--blue2)}
+button,input,textarea{font:inherit}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff}
+.back{display:inline-block;color:#c9d7f2;text-decoration:none;font-size:14px;margin-bottom:10px;padding:6px 0}.back:hover{color:#fff}
+.top h1{font-size:clamp(30px,4.4vw,48px)}
+.top p{margin:.5em 0 1.4em;color:#c9d7f2;max-width:62ch}
+.sbox{display:flex;gap:8px;background:#fff;border-radius:14px;padding:6px;box-shadow:0 10px 30px #0003}
+.sbox input{flex:1;border:0;padding:12px 14px;font-size:18px;color:#141a24;background:transparent;border-radius:10px}
+.sbox input:focus{outline:none}
+.sbox button{border:0;border-radius:10px;padding:0 18px;min-height:48px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tab{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.tab[aria-pressed=true]{background:#fff;color:var(--blue);border-color:#fff;font-weight:600}
+.meta{margin-top:14px;font-size:13px;color:#c9d7f2}
+</style>
+<header class="top band"><div class="wrap">
+  <a class="back" href="../">← Σουίτα</a>
+  <h1>Νομοθεσία Γυμνασίου</h1>
+  <p>Τα βασικά κείμενα για φοίτηση, αξιολόγηση, καθήκοντα και εκδρομές, με τις τροποποιήσεις τους. Γράψτε λέξεις ή μια ερώτηση· χωρίς τόνους, όπως σας βολεύει.</p>
+  <form class="sbox" id="sf" role="search">
+    <input id="q" type="search" placeholder="π.χ. όριο απουσιών, αποβολή κινητό, αναβαθμολόγηση" aria-label="Αναζήτηση" autocomplete="off">
+    <button type="button" id="askBtn" title="Ερώτηση με απάντηση από τα κείμενα">Ρωτήστε</button>
+  </form>
+  <div class="tabs" id="tabs"></div>
+  <div class="meta" id="meta">Φόρτωση βιβλιοθήκης…</div>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.ans{display:none;border:2px solid var(--blue2);border-radius:14px;padding:18px 20px;margin-bottom:22px;background:var(--card)}
+.ans.on{display:block}
+.ans h2{font-size:18px;margin-bottom:8px}
+.ans .txt{white-space:pre-wrap}
+.ans small{display:block;color:var(--mut);margin-top:10px;font-size:13px}
+.count{color:var(--mut);font-size:14px;margin:0 0 12px}
+.law{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px}
+@media(max-width:600px){.law{grid-template-columns:minmax(0,1fr);gap:6px}}
+.mg{font-size:13px;color:var(--mut);line-height:1.4}
+.mg b{display:block;font-family:Literata,serif;font-size:17px;color:var(--ink)}
+.law h3{font-size:20px;margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:13px;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line)}
+.chip.st{border-color:var(--red);color:var(--red)}
+.law ul{margin:8px 0;padding-left:20px}
+.law li{margin:3px 0}
+details summary{cursor:pointer;color:var(--blue2);font-weight:500;min-height:32px;padding-top:4px}
+mark{background:#ffe58a;color:#141a24;border-radius:3px;padding:0 2px}
+.empty{padding:28px 0;color:var(--mut)}
+</style>
+<main class="band"><div class="wrap main">
+  <section aria-label="Αποτελέσματα">
+    <div class="ans" id="ans" aria-live="polite">
+      <h2>Απάντηση από τα κείμενα της βιβλιοθήκης</h2>
+      <div class="txt" id="ansTxt"></div>
+      <small>Η απάντηση βασίζεται μόνο στις εγγραφές εδώ. Για κάτι κρίσιμο, ελέγξτε το επίσημο ΦΕΚ.</small>
+    </div>
+    <p class="count" id="count"></p>
+    <div id="list"></div>
+  </section>
+
+<style>
+.side h2{font-size:22px;margin-bottom:12px}
+.chg{border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:0 0 16px}
+.chg time{font-size:13px;color:var(--mut)}
+.chg b{display:block;font-weight:600}
+.chg p{margin:4px 0 0;font-size:15px}
+.note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+</style>
+  <aside class="side" aria-label="Τι άλλαξε">
+    <h2>Τι άλλαξε</h2>
+    <div id="chg"><p class="mg">Φόρτωση…</p></div>
+    <p class="note">Η βιβλιοθήκη ελέγχεται κάθε Δευτέρα για νέα ΦΕΚ και εγκυκλίους που αφορούν το Γυμνάσιο. Οι περιλήψεις είναι βοηθητικές, δεν αντικαθιστούν το κείμενο του ΦΕΚ.</p>
+  </aside>
+</div></main>
+
+<script>
+{
+const TOPICS=[["all","Όλα"],["foitisi","Φοίτηση, απουσίες, πειθαρχία"],["axiologisi","Αξιολόγηση μαθητών"],["orario","Ωράριο, εφημερίες, καθήκοντα"],["ekdromes","Εκδρομές, μετακινήσεις"],["genika","Γενικό πλαίσιο"]];
+const SYN={"απουσια":"φοιτηση απουσιες","απουσιες":"φοιτηση","αποβολη":"παιδαγωγικα μετρα","κινητο":"κινητο παιδαγωγικα","βαθμος":"αξιολογηση βαθμολογια","βαθμοι":"αξιολογηση","βαθμολογια":"αξιολογηση","εξετασεις":"αξιολογηση εξετασεις","εφημερια":"εφημεριες καθηκοντα","εκδρομη":"εκδρομες δρασεις εκτος","εκδρομες":"δρασεις εκτος","εκφοβισμος":"βια εκφοβισμου","bullying":"εκφοβισμου βια","τιμωρια":"παιδαγωγικα μετρα"};
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const lat=s=>norm(s).replace(/ς/g,"σ");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+let laws=[],changes=[],topic="all",q="";
+try{topic=localStorage.getItem("nomTopic")||"all"}catch(e){}
+
+function hay(l){return lat([l.title,l.kind,l.num,l.fek,l.summary,(l.points||[]).join(" "),(l.amend||[]).join(" "),(l.topics||[]).join(" "),l.note].join(" "))}
+function terms(){const t=lat(q).split(/[^a-z0-9α-ω/.]+/).filter(w=>w.length>1);const out=[];for(const w of t){out.push(w);if(SYN[w])out.push(...SYN[w].split(" "))}return out}
+function score(l,ts){if(!ts.length)return 1;const h=l._h||(l._h=hay(l));let s=0,hit=0;for(const w of ts){const stem=w.length>5?w.slice(0,w.length-2):w;if(h.includes(stem)){s+=lat(l.title).includes(stem)?3:1;hit++}}return hit?s+hit*2:0}
+function hl(text,ts){let t=esc(text);if(!ts.length)return t;const raw=String(text||"").normalize("NFC");const L=lat(raw);const marks=[];
+  for(const w of ts){const stem=w.length>5?w.slice(0,w.length-2):w;if(stem.length<3)continue;let i=L.indexOf(stem);while(i>-1){marks.push([i,i+stem.length]);i=L.indexOf(stem,i+1)}}
+  if(!marks.length||L.length!==raw.length)return t;marks.sort((a,b)=>a[0]-b[0]);let o="",p=0;for(const[a,b]of marks){if(a<p)continue;o+=esc(raw.slice(p,a))+"<mark>"+esc(raw.slice(a,b))+"</mark>";p=b}return o+esc(raw.slice(p))}
+const fmt=d=>{if(!d)return"";const[y,m,dd]=String(d).split("-");return dd?`${+dd}/${+m}/${y}`:d};
+
+function render(){
+  $("tabs").innerHTML=TOPICS.map(([k,v])=>`<button class="tab" type="button" data-t="${k}" aria-pressed="${k===topic}">${v}</button>`).join("");
+  const ts=terms();
+  const rows=laws.filter(l=>topic==="all"||(l.topics||[]).includes(topic)).map(l=>[score(l,ts),l]).filter(r=>r[0]>0)
+    .sort((a,b)=>b[0]-a[0]||String(b[1].date).localeCompare(String(a[1].date)));
+  $("count").textContent=laws.length?`${rows.length} από ${laws.length} κείμενα`:"";
+  $("list").innerHTML=rows.length?rows.map(([,l])=>{
+    const url=/^https:\/\//.test(l.url||"")?l.url:"";
+    return `<article class="law" id="l-${esc(l.id)}">
+      <div class="mg"><b>${esc(l.kind)}</b>${esc(l.num)}<br>${esc(l.fek)}<br>${esc(fmt(l.date))}</div>
+      <div><h3>${hl(l.title,ts)}</h3>
+        <div class="chips">${l.status?`<span class="chip st">${esc(l.status)}</span>`:""}${(l.topics||[]).map(t=>`<span class="chip">${esc((TOPICS.find(x=>x[0]===t)||[,t])[1])}</span>`).join("")}</div>
+        <p style="margin:6px 0">${hl(l.summary,ts)}</p>
+        ${(l.points||[]).length?`<details ${ts.length?"open":""}><summary>Βασικά σημεία</summary><ul>${l.points.map(p=>`<li>${hl(p,ts)}</li>`).join("")}</ul></details>`:""}
+        ${(l.amend||[]).length?`<details><summary>Τροποποιήσεις (${l.amend.length})</summary><ul>${l.amend.map(p=>`<li>${hl(p,ts)}</li>`).join("")}</ul></details>`:""}
+        ${l.note?`<p class="mg" style="margin:6px 0">${esc(l.note)}</p>`:""}
+        ${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Επίσημο κείμενο ↗</a>`:""}
+      </div></article>`}).join(""):`<p class="empty">${laws.length?"Δεν βρέθηκε κείμενο. Δοκιμάστε άλλη λέξη ή πατήστε «Ρωτήστε».":""}</p>`;
+}
+function renderChanges(){
+  $("chg").innerHTML=changes.length?changes.map(c=>{const url=/^https:\/\//.test(c.url||"")?c.url:"";
+    return `<div class="chg"><time>${esc(fmt(c.date))}</time><b>${esc(c.title)}</b><p>${esc(c.text)}</p>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Πηγή ↗</a>`:""}</div>`}).join(""):`<p class="mg">Καμία αλλαγή ακόμη.</p>`;
+}
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;topic=b.dataset.t;try{localStorage.setItem("nomTopic",topic)}catch(e){}render()});
+let tm;$("q").addEventListener("input",e=>{q=e.target.value;clearTimeout(tm);tm=setTimeout(render,120)});
+$("sf").addEventListener("submit",e=>{e.preventDefault();ask()});
+$("askBtn").addEventListener("click",ask);
+
+// «Ρωτήστε»: αν έχει οριστεί ASK_URL (Cloudflare Worker), η ερώτηση απαντιέται εδώ.
+// Αλλιώς ανοίγει η έκδοση της βιβλιοθήκης στο claude.ai.
+const ASK_URL="";
+const CLAUDE_URL="https://claude.ai/artifact/54ATJVR7L8MrbnnofzmgrW";
+let ctl=null;
+async function ask(){
+  const question=$("q").value.trim();const box=$("ans"),out=$("ansTxt");
+  if(!question){$("q").focus();return}
+  box.classList.add("on");
+  if(!ASK_URL){
+    try{await navigator.clipboard.writeText(question)}catch(e){}
+    out.innerHTML='Οι ερωτήσεις απαντιούνται προς το παρόν στην έκδοση της βιβλιοθήκης στο claude.ai. Η ερώτησή σας αντιγράφηκε· επικολλήστε τη εκεί.<br><a href="'+CLAUDE_URL+'" target="_blank" rel="noopener">Άνοιγμα στο claude.ai ↗</a>';
+    return}
+  if(ctl)ctl.abort();ctl=new AbortController();out.textContent="Αναζήτηση στα κείμενα…";
+  try{
+    const r=await fetch(ASK_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+    out.textContent=j.text||"Δεν υπήρξε απάντηση.";
+  }catch(err){if(err&&err.name==="AbortError")return;out.textContent="Η απάντηση δεν ολοκληρώθηκε ("+(err.message||"σφάλμα")+"). Δοκιμάστε ξανά ή χρησιμοποιήστε την αναζήτηση.";}
+}
+
+render();
+(async()=>{
+  try{
+    const r=await fetch("data.json",{cache:"no-cache"});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    laws=d.laws||[];changes=(d.changes||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,40);
+    const m=d.meta||{};
+    $("meta").textContent=m.lastCheck?`Τελευταίος έλεγχος για νέα ΦΕΚ: ${fmt(m.lastCheck)}${m.nextCheck?" · επόμενος: "+fmt(m.nextCheck):""}`:"Η βιβλιοθήκη ενημερώνεται κάθε εβδομάδα.";
+    render();renderChanges();
+  }catch(e){$("meta").textContent="Δεν φορτώθηκε η βιβλιοθήκη. Ελέγξτε τη σύνδεση και ανανεώστε τη σελίδα.";$("chg").innerHTML='<p class="mg">—</p>'}
+})();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
